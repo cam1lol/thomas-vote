@@ -1,0 +1,254 @@
+<div class="dashboard animate-fade-in">
+
+  <!-- KPI row -->
+  <div class="kpi-row">
+    <div class="kpi-card animate-fade-in d1">
+      <div class="kpi-icon kpi-icon-blue">
+        <svg width="18" height="18" viewBox="0 0 18 18" fill="none"><rect x="2" y="2" width="14" height="14" rx="3" stroke="currentColor" stroke-width="1.5"/><path d="M6 11l2-4 2 3 1.5-2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </div>
+      <div class="kpi-label">Mesas informadas</div>
+      <div class="kpi-val">{{ data.mesasPct() | number:'1.1-1' }}%</div>
+      <div class="kpi-sub">{{ data.mesasCount() | number }} / {{ data.totalMesas() | number }} mesas</div>
+      <div class="progress-track" style="margin-top:10px">
+        <div class="progress-fill" style="background:var(--thomas-blue)" [style.width]="data.mesasPct() + '%'"></div>
+      </div>
+    </div>
+
+    <div class="kpi-card animate-fade-in d2">
+      <div class="kpi-icon kpi-icon-teal">
+        <svg width="18" height="18" viewBox="0 0 18 18" fill="none"><circle cx="9" cy="9" r="7" stroke="currentColor" stroke-width="1.5"/><path d="M6 9l2 2 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </div>
+      <div class="kpi-label">Votos procesados</div>
+      <div class="kpi-val">{{ votosM }}</div>
+      <div class="kpi-sub">de 28.2M votos potenciales</div>
+      <div class="progress-track" style="margin-top:10px">
+        <div class="progress-fill progress-fill-teal" [style.width]="votosPct()+'%'"></div>
+      </div>
+    </div>
+
+    <div class="kpi-card animate-fade-in d3">
+      <div class="kpi-icon kpi-icon-amber">
+        <svg width="18" height="18" viewBox="0 0 18 18" fill="none"><path d="M3 4h12v12H3z" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><path d="M6 8h6M6 11h4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><path d="M6 2v4M12 2v4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+      </div>
+      <div class="kpi-label">Boletines emitidos</div>
+      <div class="kpi-val">{{ data.boletinesN() }}</div>
+      <div class="kpi-sub">Último emitido hace {{ lastBoletinAgo() }}</div>
+      <div class="progress-track" style="margin-top:10px">
+        <div class="progress-fill progress-fill-amber" [style.width]="boletinPct()+'%'"></div>
+      </div>
+    </div>
+
+    <div class="kpi-card kpi-card-danger animate-fade-in d4">
+      <div class="kpi-icon kpi-icon-red">
+        <svg width="18" height="18" viewBox="0 0 18 18" fill="none"><path d="M9 2L1.5 15.5h15L9 2z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M9 8v3.5M9 14v.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+      </div>
+      <div class="kpi-label">Alertas activas</div>
+      <div class="kpi-val danger-val">{{ data.alertasN() }}</div>
+      <div class="kpi-sub">{{ warnCount() }} advertencias · {{ critCount() }} críticas</div>
+      <div class="progress-track" style="margin-top:10px">
+        <div class="progress-fill" style="background:var(--thomas-danger);width:12%"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Mid row: chart + candidates -->
+  <div class="mid-row">
+    <!-- Bar chart -->
+    <div class="card animate-slide-up d2">
+      <div class="card-hd">
+        <span class="card-title">Transmisión por hora</span>
+        <span class="badge badge-blue">Hoy · dom 31 may</span>
+      </div>
+      <div class="card-body">
+        <div class="chart-area">
+          @for (h of data.hourlyData; track h.h) {
+            <div class="bar-col">
+              <div class="bars-wrap">
+                <div class="bar bar-light" [style.height.px]="h.mesas"></div>
+                <div class="bar bar-dark"  [style.height.px]="h.votos"></div>
+              </div>
+              <div class="bar-label">{{ h.h }}</div>
+            </div>
+          }
+        </div>
+        <div class="chart-legend">
+          <span class="legend-item"><span class="leg-dot" style="background:#b5d4f4"></span>Mesas informadas</span>
+          <span class="legend-item"><span class="leg-dot" style="background:#185fa5"></span>Votos procesados</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Candidates -->
+    <div class="card animate-slide-up d3">
+      <div class="card-hd">
+        <span class="card-title">Resultados parciales</span>
+        <span style="font-size:11px;color:var(--text-3)">{{ data.mesasPct() | number:'1.1-1' }}% escrutado</span>
+      </div>
+      <div class="card-body">
+        <div class="cand-list">
+          @for (c of data.candidates(); track c.id) {
+            <div class="cand-item" (click)="openBoletin(data.boletines()[0])" style="cursor:pointer">
+              <div class="cand-top">
+                <div class="cand-info">
+                  <div class="cand-dot" [style.background]="c.color"></div>
+                  <div>
+                    <div class="cand-name">{{ c.name }}</div>
+                    <div class="cand-party">{{ c.party }}</div>
+                  </div>
+                </div>
+                <div class="cand-pct" [style.color]="c.color">{{ c.pct }}%</div>
+              </div>
+              <div class="progress-track">
+                <div class="progress-fill" [style.width]="c.pct + '%'" [style.background]="c.color"></div>
+              </div>
+              <div class="cand-votes">{{ c.votes | number }} votos</div>
+            </div>
+          }
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bottom row: alerts + boletines -->
+  <div class="bottom-row">
+    <!-- Alerts -->
+    <div class="card animate-slide-up d4">
+      <div class="card-hd">
+        <span class="card-title">Alertas activas</span>
+        <span class="badge badge-danger badge-anim-danger">{{ data.alertasN() }} activas</span>
+      </div>
+      <div class="card-body alerts-list">
+        @for (a of data.alerts(); track a.id) {
+          <div class="alert-item alert-{{ a.severity }}" (click)="openAlert(a)" style="cursor:pointer">
+            <div class="alert-icon-wrap alert-iw-{{ a.severity }}">
+              @if (a.severity === 'critical') {
+                <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M7 1L.5 13h13L7 1z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/><path d="M7 6v2.5M7 11v.3" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+              } @else if (a.severity === 'warning') {
+                <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><circle cx="7" cy="7" r="5.5" stroke="currentColor" stroke-width="1.4"/><path d="M7 5v2.5M7 10v.3" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+              } @else {
+                <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><circle cx="7" cy="7" r="5.5" stroke="currentColor" stroke-width="1.4"/><path d="M7 6v3M7 4.5v.3" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+              }
+            </div>
+            <div class="alert-body">
+              <div class="alert-title">{{ a.title }}</div>
+              <div class="alert-loc">{{ a.location }}</div>
+            </div>
+            <div class="alert-time">{{ a.time }}</div>
+          </div>
+        }
+      </div>
+    </div>
+
+    <!-- Boletines recientes -->
+    <div class="card animate-slide-up d5">
+      <div class="card-hd">
+        <span class="card-title">Últimos boletines</span>
+        <a routerLink="/app/boletines" class="btn btn-ghost" style="padding:4px 10px;font-size:11px">Ver todos</a>
+      </div>
+      <div style="overflow-x:auto">
+        <table class="table-base">
+          <thead><tr>
+            <th>#</th><th>Hora</th><th>Mesas</th><th>Estado</th>
+          </tr></thead>
+          <tbody>
+            @for (b of data.boletines().slice(0,6); track b.id) {
+              <tr (click)="openBoletin(b)" style="cursor:pointer">
+                <td style="font-weight:600">B-{{ b.number.toString().padStart(3,'0') }}</td>
+                <td style="color:var(--text-3)">{{ b.time }}</td>
+                <td>{{ b.mesasPct | number:'1.1-1' }}%</td>
+                <td><span class="badge {{ getStatusClass(b.status) }}">{{ getStatusLabel(b.status) }}</span></td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ── Modal: Alert detail ──────────────────────────── -->
+@if (selectedAlert()) {
+  <div class="modal-overlay" (click)="closeAlert()">
+    <div class="modal-box" (click)="$event.stopPropagation()">
+      <div class="modal-hd modal-hd-{{ selectedAlert()!.severity }}">
+        <div>
+          <div class="modal-badge badge {{ getSeverityClass(selectedAlert()!.severity) }}">
+            {{ selectedAlert()!.severity === 'critical' ? 'Crítica' : selectedAlert()!.severity === 'warning' ? 'Advertencia' : 'Info' }}
+          </div>
+          <h2 class="modal-title">{{ selectedAlert()!.title }}</h2>
+          <p class="modal-loc">{{ selectedAlert()!.location }}</p>
+        </div>
+        <button class="modal-close" (click)="closeAlert()">
+          <svg width="18" height="18" viewBox="0 0 18 18" fill="none"><path d="M2 2l14 14M16 2L2 16" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div class="modal-section">
+          <div class="modal-section-label">Descripción detallada</div>
+          <p class="modal-text">{{ selectedAlert()!.description }}</p>
+        </div>
+        <div class="modal-grid">
+          <div class="modal-field"><div class="mf-label">Hora detectada</div><div class="mf-val">{{ selectedAlert()!.time }}</div></div>
+          <div class="modal-field"><div class="mf-label">Estado</div><div class="mf-val"><span class="badge badge-warn">{{ selectedAlert()!.status }}</span></div></div>
+          @if (selectedAlert()!.assignedTo) {
+            <div class="modal-field"><div class="mf-label">Asignado a</div><div class="mf-val">{{ selectedAlert()!.assignedTo }}</div></div>
+          }
+          <div class="modal-field"><div class="mf-label">Proceso</div><div class="mf-val">Presidencial Colombia 2026</div></div>
+        </div>
+        <div class="modal-actions">
+          <button class="btn btn-secondary" (click)="closeAlert()">Cerrar</button>
+          <button class="btn btn-primary">Marcar en revisión</button>
+          <button class="btn btn-danger">Escalar alerta</button>
+        </div>
+      </div>
+    </div>
+  </div>
+}
+
+<!-- ── Modal: Boletin detail ─────────────────────────── -->
+@if (selectedBoletin()) {
+  <div class="modal-overlay" (click)="closeBoletin()">
+    <div class="modal-box" (click)="$event.stopPropagation()">
+      <div class="modal-hd">
+        <div>
+          <span class="badge {{ getStatusClass(selectedBoletin()!.status) }} modal-badge">{{ getStatusLabel(selectedBoletin()!.status) }}</span>
+          <h2 class="modal-title">{{ selectedBoletin()!.title }}</h2>
+          <p class="modal-loc">Proceso: Presidencial Colombia 2026 · {{ selectedBoletin()!.depts }} departamentos</p>
+        </div>
+        <button class="modal-close" (click)="closeBoletin()">
+          <svg width="18" height="18" viewBox="0 0 18 18" fill="none"><path d="M2 2l14 14M16 2L2 16" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div class="modal-grid">
+          <div class="modal-field"><div class="mf-label">Mesas informadas</div><div class="mf-val big">{{ selectedBoletin()!.mesasPct | number:'1.1-1' }}%</div></div>
+          <div class="modal-field"><div class="mf-label">Total mesas</div><div class="mf-val big">{{ selectedBoletin()!.mesasCount | number }}</div></div>
+          <div class="modal-field"><div class="mf-label">Emitido</div><div class="mf-val">{{ selectedBoletin()!.time }}</div></div>
+          <div class="modal-field"><div class="mf-label">Operador</div><div class="mf-val">{{ selectedBoletin()!.operator }}</div></div>
+          <div class="modal-field"><div class="mf-label">QA</div><div class="mf-val"><span class="badge" [class]="selectedBoletin()!.qaPassed ? 'badge-ok' : 'badge-warn'">{{ selectedBoletin()!.qaPassed ? 'Aprobado' : 'Con advertencias' }}</span></div></div>
+          @if (selectedBoletin()!.approvedBy) {
+            <div class="modal-field"><div class="mf-label">Aprobado por</div><div class="mf-val">{{ selectedBoletin()!.approvedBy }}</div></div>
+          }
+        </div>
+        <div class="modal-section" style="margin-top:16px">
+          <div class="modal-section-label">Resultados parciales en este boletin</div>
+          <div class="cand-list" style="margin-top:12px">
+            @for (c of data.candidates(); track c.id) {
+              <div class="cand-item">
+                <div class="cand-top">
+                  <div class="cand-info"><div class="cand-dot" [style.background]="c.color"></div><span class="cand-name">{{ c.name }}</span></div>
+                  <span class="cand-pct" [style.color]="c.color">{{ c.pct }}%</span>
+                </div>
+                <div class="progress-track"><div class="progress-fill" [style.width]="c.pct+'%'" [style.background]="c.color"></div></div>
+              </div>
+            }
+          </div>
+        </div>
+        <div class="modal-actions">
+          <button class="btn btn-secondary" (click)="closeBoletin()">Cerrar</button>
+          <button class="btn btn-primary">Descargar PDF</button>
+        </div>
+      </div>
+    </div>
+  </div>
+}

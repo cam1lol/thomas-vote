@@ -1,0 +1,14 @@
+.page{display:flex;flex-direction:column;gap:18px}
+.page-header{display:flex;align-items:flex-start;justify-content:space-between}
+.page-title{font-family:'Syne',sans-serif;font-size:22px;font-weight:700;color:var(--text-1)}
+.page-sub{font-size:12px;color:var(--text-3);margin-top:2px}
+.card{background:var(--surface-3);border:1px solid var(--border);border-radius:var(--r-lg);box-shadow:var(--shadow-card)}
+.card-hd{padding:14px 18px 12px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+.card-title{font-size:13px;font-weight:600;color:var(--text-1)}.card-body{padding:16px 18px}
+.coverage-section{}
+.dept-list{display:flex;flex-direction:column;gap:10px}
+.dept-row{display:grid;grid-template-columns:180px 1fr 60px 120px;align-items:center;gap:14px}
+.dept-name{font-size:12px;font-weight:500;color:var(--text-1)}
+.dept-bar-wrap{background:var(--warm-200);border-radius:99px;height:8px}
+.dept-bar{height:100%;border-radius:99px;transition:width .6s ease}
+.dept-pct{font-family:'Syne',sans-serif;font-size:13px;font-weight:700;text-align:right}

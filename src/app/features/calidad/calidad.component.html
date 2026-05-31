@@ -1,0 +1,157 @@
+<div class="page animate-fade-in">
+  <div class="page-header">
+    <div><h1 class="page-title">Control de calidad</h1><p class="page-sub">Validación automática de actas E-14 · Umbral: &lt;0.5% errores · Actual: 0.31%</p></div>
+    <div class="badge badge-ok calidad-badge">Calidad: {{ data.calidadPct() | number:'1.2-2' }}%</div>
+  </div>
+
+  <div class="kpi-row">
+    <div class="kpi-card kpi-ok"><div class="kpi-lbl">Actas validadas</div><div class="kpi-v green">{{ data.actasVal() | number }}</div><div class="kpi-s">99.7% del total</div></div>
+    <div class="kpi-card kpi-danger"><div class="kpi-lbl">Errores críticos</div><div class="kpi-v red">{{ data.alertasN() }}</div><div class="kpi-s">Requieren acción inmediata</div></div>
+    <div class="kpi-card kpi-warn"><div class="kpi-lbl">Advertencias activas</div><div class="kpi-v amber">{{ warnTotal() }}</div><div class="kpi-s">0.26% de las actas</div></div>
+    <div class="kpi-card kpi-ok"><div class="kpi-lbl">Tasa de calidad</div><div class="kpi-v green">{{ data.calidadPct() | number:'1.2-2' }}%</div><div class="kpi-s">Meta: ≥99.5% ✓</div></div>
+  </div>
+
+  <div class="mid-row">
+    <div class="card">
+      <div class="card-hd"><span class="card-title">Alertas activas</span><span class="badge badge-danger badge-anim-danger">{{ data.alertasN() }} activas</span></div>
+      <div class="card-body alerts-list">
+        @if (data.alerts().length === 0) {
+          <div class="empty-state"><div class="empty-icon">✓</div><p class="empty-title">Sin alertas activas</p></div>
+        }
+        @for (a of data.alerts(); track a.id) {
+          <div class="alert-item" [class]="'alert-' + a.severity" (click)="openAlert(a)">
+            <div class="aicon" [class]="'aicon-' + a.severity">!</div>
+            <div class="abody"><div class="atitle">{{ a.title }}</div><div class="aloc">{{ a.location }} · {{ a.time }}</div></div>
+            <span class="badge {{ getSevClass(a.severity) }}">{{ a.severity==='critical'?'Crítica':a.severity==='warning'?'Advertencia':'Info' }}</span>
+          </div>
+        }
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-hd"><span class="card-title">Reglas de validación</span></div>
+      <div class="card-body">
+        <div class="reglas">
+          @for (r of data.reglasQA; track r.id) {
+            <div class="regla">
+              <div class="reg-icon" [class]="'ri-'+r.status">{{ r.status==='pass'?'✓':r.status==='fail'?'✗':'!' }}</div>
+              <div class="reg-body"><div class="reg-name">{{ r.name }}</div><div class="reg-desc">{{ r.description }}</div></div>
+              <div class="reg-count" [class]="r.status==='fail'?'red':r.status==='warn'?'amber':'green'">{{ r.count | number }}</div>
+            </div>
+          }
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-hd">
+      <span class="card-title">Actas con incidencias</span>
+      <span class="registros-count">{{ actasTotal() }} registros</span>
+    </div>
+    <div class="table-scroll">
+      <table class="table-base">
+        <thead><tr>
+          <th>Acta ID</th><th>Mesa</th><th>Departamento</th><th>Municipio</th><th>Tipo</th>
+          <th>{{ candidateNames()[0] || 'Cand. A' }}</th>
+          <th>{{ candidateNames()[1] || 'Cand. B' }}</th>
+          <th>Total</th><th>Potencial</th><th>Estado</th>
+        </tr></thead>
+        <tbody>
+          @if (data.actas().length === 0) {
+            <tr><td colspan="10" class="empty-cell">Sin incidencias registradas</td></tr>
+          }
+          @for (a of data.actas(); track a.id) {
+            <tr (click)="openActa(a)" class="table-row-clickable">
+              <td class="font-bold">{{ a.id }}</td>
+              <td>{{ a.mesa }}</td>
+              <td>{{ a.dept }}</td>
+              <td>{{ a.municipio }}</td>
+              <td class="error-type" [class.error-critical]="a.status==='critical'" [class.error-warning]="a.status==='warning'" [class.error-ok]="a.status==='ok'">{{ a.errorType || 'OK' }}</td>
+              <td>{{ a.candidateA || '—' }}</td>
+              <td>{{ a.candidateB || '—' }}</td>
+              <td class="font-medium" [class.total-critical]="a.status==='critical'">{{ a.total || '—' }}</td>
+              <td>{{ a.potencial }}</td>
+              <td><span class="badge {{ statusClass(a.status) }}">{{ statusLabel(a.status) }}</span></td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- Modal acta -->
+@if (selectedActa()) {
+  <div class="modal-overlay" (click)="closeActa()">
+    <div class="modal-box" (click)="$event.stopPropagation()">
+      <div class="modal-hd">
+        <div>
+          <span class="badge {{ statusClass(selectedActa()!.status) }} modal-badge">{{ statusLabel(selectedActa()!.status) }}</span>
+          <h2 class="modal-title">Acta {{ selectedActa()!.id }}</h2>
+          <p class="modal-loc">Mesa {{ selectedActa()!.mesa }} · {{ selectedActa()!.municipio }}, {{ selectedActa()!.dept }}</p>
+        </div>
+        <button class="modal-close" (click)="closeActa()">
+          <svg width="18" height="18" viewBox="0 0 18 18" fill="none"><path d="M2 2l14 14M16 2L2 16" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div class="modal-grid">
+          <div class="modal-field"><div class="mf-label">{{ candidateNames()[0] || 'Candidato A' }}</div><div class="mf-val big">{{ selectedActa()!.candidateA || '—' }}</div></div>
+          <div class="modal-field"><div class="mf-label">{{ candidateNames()[1] || 'Candidato B' }}</div><div class="mf-val big">{{ selectedActa()!.candidateB || '—' }}</div></div>
+          <div class="modal-field"><div class="mf-label">{{ candidateNames()[2] || 'Candidato C' }}</div><div class="mf-val big">{{ selectedActa()!.candidateC || '—' }}</div></div>
+          <div class="modal-field"><div class="mf-label">Total votos</div><div class="mf-val big" [class.total-critical]="selectedActa()!.status==='critical'">{{ selectedActa()!.total || '—' }}</div></div>
+          <div class="modal-field"><div class="mf-label">Potencial mesa</div><div class="mf-val big">{{ selectedActa()!.potencial }}</div></div>
+          <div class="modal-field"><div class="mf-label">Timestamp</div><div class="mf-val">{{ selectedActa()!.timestamp }}</div></div>
+        </div>
+        @if (selectedActa()!.errorType) {
+          <div class="alert-item" [class]="'alert-' + selectedActa()!.status">
+            <div class="abody">
+              <div class="atitle">{{ selectedActa()!.errorType }}</div>
+              <div class="aloc">Esta acta requiere revisión manual antes de incluirse en el próximo boletin.</div>
+            </div>
+          </div>
+        }
+        <div class="modal-actions">
+          <button class="btn btn-secondary" (click)="closeActa()">Cerrar</button>
+          @if (selectedActa()!.status !== 'ok') {
+            <button class="btn btn-danger" (click)="escalateActa(selectedActa()!)">Escalar a revisión</button>
+          }
+        </div>
+      </div>
+    </div>
+  </div>
+}
+
+<!-- Modal alerta -->
+@if (selectedAlert()) {
+  <div class="modal-overlay" (click)="closeAlert()">
+    <div class="modal-box" (click)="$event.stopPropagation()">
+      <div class="modal-hd" [class]="'modal-hd-' + selectedAlert()!.severity">
+        <div>
+          <span class="badge {{ getSevClass(selectedAlert()!.severity) }} modal-badge">{{ selectedAlert()!.severity==='critical'?'Crítica':'Advertencia' }}</span>
+          <h2 class="modal-title">{{ selectedAlert()!.title }}</h2>
+          <p class="modal-loc">{{ selectedAlert()!.location }}</p>
+        </div>
+        <button class="modal-close" (click)="closeAlert()">
+          <svg width="18" height="18" viewBox="0 0 18 18" fill="none"><path d="M2 2l14 14M16 2L2 16" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <p class="modal-text">{{ selectedAlert()!.description }}</p>
+        <div class="modal-grid modal-grid-top">
+          <div class="modal-field"><div class="mf-label">Hora</div><div class="mf-val">{{ selectedAlert()!.time }}</div></div>
+          <div class="modal-field"><div class="mf-label">Estado</div><div class="mf-val">{{ selectedAlert()!.status }}</div></div>
+          @if (selectedAlert()!.assignedTo) {
+            <div class="modal-field"><div class="mf-label">Asignado</div><div class="mf-val">{{ selectedAlert()!.assignedTo }}</div></div>
+          }
+        </div>
+        <div class="modal-actions">
+          <button class="btn btn-secondary" (click)="closeAlert()">Cerrar</button>
+          <button class="btn btn-primary" (click)="markAlertReviewing(selectedAlert()!)">Marcar en revisión</button>
+          <button class="btn btn-danger" (click)="escalateAlert(selectedAlert()!)">Escalar alerta</button>
+        </div>
+      </div>
+    </div>
+  </div>
+}

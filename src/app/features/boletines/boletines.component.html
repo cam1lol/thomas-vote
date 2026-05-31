@@ -1,0 +1,137 @@
+<div class="page animate-fade-in">
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">Gestión de boletines</h1>
+      <p class="page-sub">Flujo de creación, validación y publicación</p>
+    </div>
+    @if (auth.isAdmin()) {
+      <button class="btn btn-primary" (click)="openNew()">
+        <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M7 2v10M2 7h10" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+        Nuevo boletin
+      </button>
+    }
+  </div>
+
+  <!-- Flow strip -->
+  <div class="flow-strip card">
+    @for (step of [1,2,3,4]; track step) {
+      <div class="flow-step" [class.step-done]="step < activeStep()" [class.step-active]="step === activeStep()">
+        <div class="fs-circle" [class]="stepClass(step)">{{ stepContent(step) }}</div>
+        <div class="fs-lbl">
+          <div class="fs-main" [class.fs-main-active]="step === activeStep()">
+            {{ ['', 'Borrador', 'Validación QA', 'Aprobación', 'Publicación'][step] }}
+          </div>
+          <div class="fs-sub">{{ stepSubLabel(step) }}</div>
+        </div>
+      </div>
+      @if (step < 4) { <div class="flow-arrow">→</div> }
+    }
+  </div>
+
+  <!-- Filters -->
+  <div class="filters">
+    <button class="filter-pill" [class.active]="filter()==='all'"       (click)="setFilter('all')">Todos ({{ data.boletines().length }})</button>
+    <button class="filter-pill" [class.active]="filter()==='published'" (click)="setFilter('published')">Publicados</button>
+    <button class="filter-pill" [class.active]="filter()==='approval'"  (click)="setFilter('approval')">En aprobación</button>
+    <button class="filter-pill" [class.active]="filter()==='qa'"        (click)="setFilter('qa')">En QA</button>
+    <button class="filter-pill" [class.active]="filter()==='draft'"     (click)="setFilter('draft')">Borrador</button>
+  </div>
+
+  <!-- List -->
+  <div class="bol-list">
+    @if (filtered().length === 0) {
+      <div class="empty-state">
+        <div class="empty-icon">📋</div>
+        <p class="empty-title">No hay boletines con este filtro</p>
+        <p class="empty-sub">Prueba con otro filtro o crea un nuevo boletin</p>
+      </div>
+    }
+    @for (b of filtered(); track b.id) {
+      <div class="bol-row card" [class.highlight]="b.status==='approval'" (click)="open(b)">
+        <div class="bol-id">B-{{ b.number.toString().padStart(3,'0') }}</div>
+        <div class="bol-meta">
+          <div class="bol-title">{{ b.title }}</div>
+          <div class="bol-desc">{{ b.depts }} depts · {{ b.mesasCount | number }} mesas · Op: {{ b.operator }}</div>
+        </div>
+        <div class="bol-pct-wrap">
+          <div class="bol-pct">{{ b.mesasPct | number:'1.1-1' }}%</div>
+          <div class="bol-lbl">mesas</div>
+        </div>
+        <div class="bol-time">{{ b.time }}</div>
+        <span class="badge {{ statusClass(b.status) }}">{{ statusLabel(b.status) }}</span>
+        <div class="bol-actions">
+          <button class="btn btn-ghost btn-sm" (click)="open(b);$event.stopPropagation()">Ver detalle</button>
+          @if (b.status==='approval' && auth.isAdmin()) {
+            <button class="btn btn-primary btn-sm" (click)="publish(b, $event)">Publicar</button>
+          }
+        </div>
+      </div>
+    }
+  </div>
+</div>
+
+<!-- Modal detalle -->
+@if (selected()) {
+  <div class="modal-overlay" (click)="close()">
+    <div class="modal-box" (click)="$event.stopPropagation()">
+      <div class="modal-hd">
+        <div>
+          <span class="badge {{ statusClass(selected()!.status) }} modal-badge">{{ statusLabel(selected()!.status) }}</span>
+          <h2 class="modal-title">{{ selected()!.title }}</h2>
+          <p class="modal-loc">Presidencial Colombia 2026 · {{ selected()!.depts }} departamentos</p>
+        </div>
+        <button class="modal-close" (click)="close()">
+          <svg width="18" height="18" viewBox="0 0 18 18" fill="none"><path d="M2 2l14 14M16 2L2 16" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div class="modal-grid">
+          <div class="modal-field"><div class="mf-label">Mesas informadas</div><div class="mf-val big">{{ selected()!.mesasPct | number:'1.1-1' }}%</div></div>
+          <div class="modal-field"><div class="mf-label">Total mesas</div><div class="mf-val big">{{ selected()!.mesasCount | number }}</div></div>
+          <div class="modal-field"><div class="mf-label">Hora emisión</div><div class="mf-val">{{ selected()!.time }}</div></div>
+          <div class="modal-field"><div class="mf-label">Operador</div><div class="mf-val">{{ selected()!.operator }}</div></div>
+          <div class="modal-field"><div class="mf-label">QA</div><div class="mf-val"><span class="badge" [class]="selected()!.qaPassed ? 'badge-ok':'badge-warn'">{{ selected()!.qaPassed ? 'Aprobado':'Advertencias' }}</span></div></div>
+          <div class="modal-field"><div class="mf-label">Departamentos</div><div class="mf-val">{{ selected()!.depts }}</div></div>
+          @if (selected()!.approvedBy) {
+            <div class="modal-field"><div class="mf-label">Aprobado por</div><div class="mf-val">{{ selected()!.approvedBy }}</div></div>
+          }
+        </div>
+        <div class="modal-actions">
+          <button class="btn btn-secondary" (click)="close()">Cerrar</button>
+          @if (selected()!.status === 'approval' && auth.isAdmin()) {
+            <button class="btn btn-primary" (click)="publish(selected()!, $event)">Publicar</button>
+          }
+        </div>
+      </div>
+    </div>
+  </div>
+}
+
+<!-- Modal nuevo boletin -->
+@if (showNewModal()) {
+  <div class="modal-overlay" (click)="closeNew()">
+    <div class="modal-box modal-box-sm" (click)="$event.stopPropagation()">
+      <div class="modal-hd">
+        <h2 class="modal-title">Nuevo boletin</h2>
+        <button class="modal-close" (click)="closeNew()">
+          <svg width="18" height="18" viewBox="0 0 18 18" fill="none"><path d="M2 2l14 14M16 2L2 16" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div class="form-field">
+          <label class="form-label">Título</label>
+          <input class="form-input" type="text" placeholder="Ej: Boletin #48 — Transmisión en curso"
+            [value]="newTitle()" (input)="newTitle.set($any($event.target).value)">
+        </div>
+        <div class="form-field">
+          <label class="form-label">Operador</label>
+          <input class="form-input" type="text" [value]="auth.user()!.name" readonly>
+        </div>
+        <div class="modal-actions">
+          <button class="btn btn-secondary" (click)="closeNew()">Cancelar</button>
+          <button class="btn btn-primary" (click)="createBoletin()" [disabled]="!newTitle().trim()">Crear borrador</button>
+        </div>
+      </div>
+    </div>
+  </div>
+}

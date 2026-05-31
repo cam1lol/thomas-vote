@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<div class="login-wrap">
+
+  <!-- Animated background particles -->
+  <div class="bg-particles" aria-hidden="true">
+    @for (p of particles; track p) {
+      <div class="particle" [style]="p"></div>
+    }
+  </div>
+
+  <!-- Left panel: branding -->
+  <div class="login-brand">
+    <div class="brand-inner animate-slide-in">
+      <div class="brand-logo animate-float">
+        <svg width="52" height="52" viewBox="0 0 52 52" fill="none">
+          <rect width="52" height="52" rx="14" fill="rgba(255,255,255,0.12)"/>
+          <rect x="2" y="2" width="48" height="48" rx="12" fill="rgba(255,255,255,0.06)" stroke="rgba(255,255,255,0.2)" stroke-width="1"/>
+          <path d="M14 16h24M26 16v20M18 36h16" stroke="white" stroke-width="2.5" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <h1 class="brand-name">ThomasVote</h1>
+      <p class="brand-tagline">Sistema de Gestión de Boletines Electorales</p>
+      <div class="brand-divider"></div>
+      <p class="brand-by">Thomas Processing &amp; Systems S.A.S.</p>
+      <p class="brand-sub">Elecciones Presidenciales · Colombia 2026</p>
+
+      <div class="brand-stats">
+        <div class="bstat">
+          <span class="bstat-val">107,416</span>
+          <span class="bstat-lbl">Mesas registradas</span>
+        </div>
+        <div class="bstat-div"></div>
+        <div class="bstat">
+          <span class="bstat-val">32</span>
+          <span class="bstat-lbl">Departamentos</span>
+        </div>
+        <div class="bstat-div"></div>
+        <div class="bstat">
+          <span class="bstat-val">28.2M</span>
+          <span class="bstat-lbl">Votantes habilitados</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Right panel: form -->
+  <div class="login-form-side">
+    <div class="login-card animate-slide-up" [class.shake]="shake()">
+
+      <div class="lf-header">
+        <div class="lf-icon">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+            <path d="M12 2C9.24 2 7 4.24 7 7s2.24 5 5 5 5-2.24 5-5-2.24-5-5-5z" fill="currentColor" opacity=".9"/>
+            <path d="M12 14c-5.33 0-8 2.67-8 4v2h16v-2c0-1.33-2.67-4-8-4z" fill="currentColor" opacity=".7"/>
+          </svg>
+        </div>
+        <h2 class="lf-title">Acceso al sistema</h2>
+        <p class="lf-sub">Ingresa tus credenciales institucionales</p>
+      </div>
+
+      <!-- Alert: error -->
+      @if (error()) {
+        <div class="lf-error animate-fade-in" role="alert">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+            <circle cx="8" cy="8" r="7" stroke="currentColor" stroke-width="1.5"/>
+            <path d="M8 5v3.5M8 11v.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+          </svg>
+          {{ error() }}
+        </div>
+      }
+
+      <div class="lf-fields">
+        <div class="lf-group">
+          <label class="lf-label">Usuario</label>
+          <div class="lf-input-wrap">
+            <svg class="lf-ico" width="16" height="16" viewBox="0 0 16 16" fill="none">
+              <circle cx="8" cy="5.5" r="2.5" stroke="currentColor" stroke-width="1.3"/>
+              <path d="M2 13.5c0-2.5 2.5-4 6-4s6 1.5 6 4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/>
+            </svg>
+            <input
+              class="lf-input"
+              type="text"
+              placeholder="adminThomas"
+              [(ngModel)]="username"
+              (keydown)="onKeydown($event)"
+              autocomplete="username"
+            />
+          </div>
+        </div>
+
+        <div class="lf-group">
+          <label class="lf-label">Contraseña</label>
+          <div class="lf-input-wrap">
+            <svg class="lf-ico" width="16" height="16" viewBox="0 0 16 16" fill="none">
+              <rect x="3" y="7" width="10" height="7" rx="1.5" stroke="currentColor" stroke-width="1.3"/>
+              <path d="M5 7V5a3 3 0 016 0v2" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/>
+            </svg>
+            <input
+              class="lf-input"
+              [type]="showPass ? 'text' : 'password'"
+              placeholder="••••••••••"
+              [(ngModel)]="password"
+              (keydown)="onKeydown($event)"
+              autocomplete="current-password"
+            />
+            <button class="lf-eye" (click)="showPass = !showPass" type="button" [attr.aria-label]="showPass ? 'Ocultar' : 'Mostrar'">
+              @if (!showPass) {
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+                  <path d="M1 8s2.5-5 7-5 7 5 7 5-2.5 5-7 5-7-5-7-5z" stroke="currentColor" stroke-width="1.3"/>
+                  <circle cx="8" cy="8" r="2" stroke="currentColor" stroke-width="1.3"/>
+                </svg>
+              } @else {
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+                  <path d="M2 2l12 12M6.5 6.6A2 2 0 0011.4 9.5M4.5 4.6C2.7 5.7 1.5 7.5 1.5 8s2 4.5 6.5 4.5c1.2 0 2.3-.3 3.2-.7" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/>
+                  <path d="M12.3 11.3C13.7 10.1 14.5 8.5 14.5 8s-2-4.5-6.5-4.5c-.9 0-1.7.1-2.4.4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/>
+                </svg>
+              }
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <button class="lf-btn" (click)="onLogin()" [disabled]="loading()">
+        @if (loading()) {
+          <span class="lf-spinner"></span>
+          Verificando credenciales...
+        } @else {
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+            <path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          Ingresar al sistema
+        }
+      </button>
+
+      <div class="lf-hint">
+        <svg width="13" height="13" viewBox="0 0 13 13" fill="none">
+          <circle cx="6.5" cy="6.5" r="5.5" stroke="currentColor" stroke-width="1.1"/>
+          <path d="M6.5 5.5v4M6.5 4v.5" stroke="currentColor" stroke-width="1.1" stroke-linecap="round"/>
+        </svg>
+        Acceso restringido a personal autorizado de Thomas Processing
+      </div>
+    </div>
+  </div>
+</div>

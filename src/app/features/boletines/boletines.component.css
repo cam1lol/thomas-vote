@@ -1,0 +1,69 @@
+.page { display:flex; flex-direction:column; gap:18px; }
+.page-header { display:flex; align-items:flex-start; justify-content:space-between; }
+.page-title { font-family:'Syne',sans-serif; font-size:22px; font-weight:700; color:var(--text-1); }
+.page-sub   { font-size:12px; color:var(--text-3); margin-top:2px; }
+.flow-strip { display:flex; align-items:center; gap:0; padding:16px 24px; }
+.flow-step  { display:flex; align-items:center; gap:10px; }
+.fs-circle  { width:30px; height:30px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:12px; font-weight:600; flex-shrink:0; }
+.fs-circle.done   { background:#eefbf4; color:#0a6640; }
+.fs-circle.active { background:var(--thomas-blue); color:#fff; }
+.fs-circle.idle   { background:var(--warm-100); color:var(--text-3); }
+.fs-main { font-size:12px; font-weight:500; color:var(--text-1); }
+.fs-sub  { font-size:10px; color:var(--text-3); margin-top:1px; }
+.flow-arrow { color:var(--text-3); margin:0 16px; font-size:16px; }
+.filters { display:flex; gap:8px; flex-wrap:wrap; }
+.filter-pill { padding:6px 14px; border-radius:99px; font-size:11px; font-weight:500; cursor:pointer; border:1px solid var(--border-strong); color:var(--text-2); background:var(--surface-3); transition:all .15s; }
+.filter-pill.active { background:var(--thomas-blue); color:#fff; border-color:var(--thomas-blue); }
+.bol-list { display:flex; flex-direction:column; gap:8px; }
+.bol-row { display:grid; grid-template-columns:64px 1fr 80px 80px 110px 180px; align-items:center; gap:14px; padding:13px 18px; cursor:pointer; transition:transform .15s, box-shadow .15s; }
+.bol-row:hover { transform:translateY(-1px); box-shadow:0 4px 16px rgba(10,42,82,.08); }
+.bol-row.highlight { border-left:3px solid var(--thomas-blue); }
+.bol-id    { font-family:'Syne',sans-serif; font-size:14px; font-weight:700; color:var(--text-1); }
+.bol-title { font-size:12px; font-weight:500; color:var(--text-1); }
+.bol-desc  { font-size:10px; color:var(--text-3); margin-top:2px; }
+.bol-pct   { font-family:'Syne',sans-serif; font-size:15px; font-weight:700; color:var(--text-1); }
+.bol-lbl   { font-size:10px; color:var(--text-3); }
+.bol-time  { font-size:11px; color:var(--text-3); }
+.bol-actions { display:flex; gap:6px; justify-content:flex-end; }
+.modal-hd { padding:20px 24px 16px; border-bottom:1px solid var(--border); display:flex; align-items:flex-start; justify-content:space-between; gap:16px; }
+.modal-title { font-family:'Syne',sans-serif; font-size:18px; font-weight:700; color:var(--text-1); margin-bottom:4px; }
+.modal-loc { font-size:12px; color:var(--text-3); }
+.modal-close { background:var(--warm-100); border:1px solid var(--border); border-radius:8px; width:32px; height:32px; cursor:pointer; display:flex; align-items:center; justify-content:center; color:var(--text-2); transition:background .15s; }
+.modal-close:hover { background:var(--warm-200); }
+.modal-body { padding:20px 24px 24px; }
+.modal-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin-bottom:16px; }
+.modal-field { background:var(--warm-50); border:1px solid var(--border); border-radius:8px; padding:10px 12px; }
+.mf-label { font-size:10px; color:var(--text-3); margin-bottom:4px; }
+.mf-val { font-size:13px; font-weight:500; color:var(--text-1); }
+.mf-val.big { font-family:'Syne',sans-serif; font-size:20px; font-weight:700; }
+.modal-actions { display:flex; justify-content:flex-end; gap:8px; margin-top:20px; border-top:1px solid var(--border); padding-top:16px; }
+
+.fs-main-active { color: var(--thomas-blue); }
+.btn-sm { padding: 5px 10px; font-size: 11px; }
+.bol-pct-wrap { text-align: center; }
+
+.empty-state { text-align: center; padding: 40px 24px; color: var(--text-3); }
+.empty-icon  { font-size: 32px; margin-bottom: 12px; opacity: 0.5; }
+.empty-title { font-size: 14px; font-weight: 600; color: var(--text-2); margin-bottom: 4px; }
+.empty-sub   { font-size: 12px; }
+
+.modal-box-sm { max-width: 420px; }
+
+.form-field { margin-bottom: 14px; }
+.form-label {
+  display: block; font-size: 11px; color: var(--text-3);
+  margin-bottom: 6px; font-weight: 500;
+}
+.form-input {
+  width: 100%;
+  background: rgba(255,255,255,0.04);
+  border: 1px solid rgba(255,255,255,0.1);
+  border-radius: 6px;
+  padding: 8px 12px;
+  color: var(--text-1);
+  font-size: 13px;
+  outline: none;
+  transition: border-color 0.2s;
+}
+.form-input:focus { border-color: var(--thomas-blue); }
+.form-input[readonly] { opacity: 0.6; cursor: default; }

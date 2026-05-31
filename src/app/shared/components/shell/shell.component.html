@@ -1,0 +1,172 @@
+<div class="shell" [class.collapsed]="sideCollapsed()">
+
+  <!-- ── Sidebar ──────────────────────────────────── -->
+  <aside class="sidebar">
+    <div class="sb-header">
+      <div class="sb-logo">
+        <svg width="32" height="32" viewBox="0 0 32 32" fill="none">
+          <rect width="32" height="32" rx="8" fill="rgba(255,255,255,0.12)"/>
+          <path d="M8 10h16M16 10v12M11 22h10" stroke="white" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+        @if (!sideCollapsed()) {
+          <div class="sb-logo-text">
+            <span class="sb-name">ThomasVote</span>
+            <span class="sb-sub">Thomas PS S.A.S.</span>
+          </div>
+        }
+      </div>
+      <button class="sb-toggle" (click)="toggleSide()" aria-label="Colapsar menú">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+          <path d="M2 4h12M2 8h12M2 12h12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+        </svg>
+      </button>
+    </div>
+
+    <nav class="sb-nav">
+      @if (!sideCollapsed()) {
+        <div class="sb-section-label">Principal</div>
+      }
+
+      <a class="nav-item" routerLink="/app/dashboard" routerLinkActive="active">
+        <svg class="icon" viewBox="0 0 20 20" fill="none">
+          <rect x="2" y="2" width="7" height="7" rx="2" stroke="currentColor" stroke-width="1.5"/>
+          <rect x="11" y="2" width="7" height="7" rx="2" stroke="currentColor" stroke-width="1.5"/>
+          <rect x="2" y="11" width="7" height="7" rx="2" stroke="currentColor" stroke-width="1.5"/>
+          <rect x="11" y="11" width="7" height="7" rx="2" stroke="currentColor" stroke-width="1.5"/>
+        </svg>
+        @if (!sideCollapsed()) { <span>Dashboard</span> }
+      </a>
+
+      <a class="nav-item" routerLink="/app/boletines" routerLinkActive="active">
+        <svg class="icon" viewBox="0 0 20 20" fill="none">
+          <path d="M4 4h12v14H4z" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+          <path d="M7 8h6M7 11h6M7 14h4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+        </svg>
+        @if (!sideCollapsed()) { <span>Boletines</span> }
+      </a>
+
+      <a class="nav-item" routerLink="/app/calidad" routerLinkActive="active">
+        <svg class="icon" viewBox="0 0 20 20" fill="none">
+          <path d="M10 2l1.8 5.4H17l-4.6 3.4 1.8 5.4L10 13l-4.2 3.2 1.8-5.4L3 7.4h5.2z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
+        </svg>
+        @if (!sideCollapsed()) { <span>Control calidad</span> }
+        @if (!sideCollapsed() && data.alertasN() > 0) {
+          <span class="sb-badge" [class.pop]="alertBadgePop()">{{ data.alertasN() }}</span>
+        }
+      </a>
+
+      <a class="nav-item" routerLink="/app/candidatos" routerLinkActive="active">
+        <svg class="icon" viewBox="0 0 20 20" fill="none">
+          <circle cx="10" cy="7" r="3" stroke="currentColor" stroke-width="1.5"/>
+          <path d="M3 17c0-3 3-5 7-5s7 2 7 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+        </svg>
+        @if (!sideCollapsed()) { <span>Candidatos</span> }
+      </a>
+
+      <a class="nav-item" routerLink="/app/auditoria" routerLinkActive="active">
+        <svg class="icon" viewBox="0 0 20 20" fill="none">
+          <path d="M10 2C5.6 2 2 5.6 2 10s3.6 8 8 8 8-3.6 8-8-3.6-8-8-8z" stroke="currentColor" stroke-width="1.5"/>
+          <path d="M10 6v4l3 3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        @if (!sideCollapsed()) { <span>Auditoría</span> }
+      </a>
+
+      @if (auth.isAdmin()) {
+        <a class="nav-item" routerLink="/app/configuracion" routerLinkActive="active">
+          <svg class="icon" viewBox="0 0 20 20" fill="none">
+            <path d="M10 2a8 8 0 100 16A8 8 0 0010 2z" stroke="currentColor" stroke-width="1.5"/>
+            <circle cx="10" cy="10" r="2.5" stroke="currentColor" stroke-width="1.5"/>
+          </svg>
+          @if (!sideCollapsed()) { <span>Configuración</span> }
+        </a>
+      }
+    </nav>
+
+    <div class="sb-footer">
+      @if (!sideCollapsed()) {
+        <div class="process-info">
+          <div class="pi-dot"></div>
+          <div>
+            <div class="pi-name">Presidencial 2026</div>
+            <div class="pi-sub">En curso · {{ data.mesasPct() | number:'1.1-1' }}% mesas</div>
+          </div>
+        </div>
+      }
+      <button class="sb-logout" (click)="logout()" title="Cerrar sesión">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+          <path d="M6 14H3a1 1 0 01-1-1V3a1 1 0 011-1h3M10 11l3-3-3-3M13 8H6" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        @if (!sideCollapsed()) { <span>Salir</span> }
+      </button>
+    </div>
+  </aside>
+
+  <!-- ── Main content ──────────────────────────────── -->
+  <div class="main-area">
+
+    <!-- Topbar -->
+    <header class="topbar">
+      <div class="tb-left">
+        <div class="live-pill">
+          <div class="live-dot"></div>
+          En vivo
+        </div>
+        <span class="tb-date">Dom 31 may 2026 · Actualizado hace {{ lastUpdateAgo() }}s</span>
+      </div>
+      <div class="tb-right">
+        <div class="tb-kpi">
+          <span class="kpi-num">{{ data.mesasPct() | number:'1.1-1' }}%</span>
+          <span class="kpi-lbl">mesas</span>
+        </div>
+        <div class="tb-kpi">
+          <span class="kpi-num">{{ data.boletinesN() }}</span>
+          <span class="kpi-lbl">boletines</span>
+        </div>
+        <div class="tb-kpi" [class.danger]="data.alertasN() > 0">
+          <span class="kpi-num">{{ data.alertasN() }}</span>
+          <span class="kpi-lbl">alertas</span>
+        </div>
+        <div class="tb-avatar">
+          <div class="avatar-circle">{{ auth.user()?.name?.charAt(0) }}</div>
+          <div class="avatar-info">
+            <span class="avatar-name">{{ auth.user()?.name }}</span>
+            <span class="role-badge" [class.role-admin]="auth.isAdmin()" [class.role-op]="!auth.isAdmin()">
+              {{ auth.roleLabel() }}
+            </span>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Page content -->
+    <main class="page-content">
+      <router-outlet/>
+    </main>
+  </div>
+</div>
+
+<!-- ── Toast container ────────────────────────────── -->
+<div class="toast-container" role="region" aria-label="Notificaciones">
+  @for (t of toasts(); track t.id) {
+    <div class="toast" [class]="'toast toast-' + t.type" [class.animate-toast-in]="!t.leaving" [class.animate-toast-out]="t.leaving">
+      <div class="toast-icon" [class]="'toast-icon-' + t.type">
+        @if (t.type === 'danger') {
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M8 2L1 14h14L8 2z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/><path d="M8 7v3M8 12v.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+        } @else if (t.type === 'warn') {
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="6" stroke="currentColor" stroke-width="1.4"/><path d="M8 5v3.5M8 11v.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+        } @else if (t.type === 'ok') {
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="6" stroke="currentColor" stroke-width="1.4"/><path d="M5 8l2 2 4-4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        } @else {
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="6" stroke="currentColor" stroke-width="1.4"/><path d="M8 7v4M8 5v.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+        }
+      </div>
+      <div class="toast-body">
+        <div class="toast-title">{{ t.title }}</div>
+        <div class="toast-msg">{{ t.msg }}</div>
+      </div>
+      <button class="toast-close" (click)="removeToast(t.id)" aria-label="Cerrar">
+        <svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M1 1l10 10M11 1L1 11" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+  }
+</div>
