@@ -12,7 +12,7 @@
         <div class="cc-name">{{ c.name }}</div>
         <div class="cc-party">{{ c.party }}</div>
         <div class="cc-pct" [style.color]="c.color">{{ c.pct }}%</div>
-        <div class="progress-track" style="margin-top:10px">
+        <div class="progress-track cc-bar">
           <div class="progress-fill" [style.background]="c.color" [style.width]="c.pct+'%'"></div>
         </div>
         <div class="cc-votes">{{ c.votes | number }} votos</div>
@@ -24,7 +24,7 @@
     <div class="card-body">
       <div class="compare-list">
         @for (c of data.candidates(); track c.id) {
-          <div class="compare-row" (click)="open(c)" style="cursor:pointer">
+          <div class="compare-row" (click)="open(c)">
             <div class="compare-name"><div class="c-dot" [style.background]="c.color"></div> {{ c.name }}</div>
             <div class="compare-bar-wrap">
               <div class="compare-bar" [style.width]="c.pct+'%'" [style.background]="c.color"></div>
@@ -37,26 +37,49 @@
     </div>
   </div>
 </div>
+
 @if (selected()) {
   <div class="modal-overlay" (click)="close()">
     <div class="modal-box" (click)="$event.stopPropagation()">
-      <div class="modal-hd"><div>
-        <div class="cc-avatar-lg" [style.background]="selected()!.color+'22'" [style.color]="selected()!.color">{{ selected()!.name.charAt(0) }}</div>
-        <h2 class="modal-title">{{ selected()!.name }}</h2>
-        <p class="modal-loc">{{ selected()!.party }}</p>
-      </div><button class="modal-close" (click)="close()"><svg width="18" height="18" viewBox="0 0 18 18" fill="none"><path d="M2 2l14 14M16 2L2 16" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button></div>
+      <div class="modal-hd">
+        <div>
+          <div class="cc-avatar-lg" [style.background]="selected()!.color+'22'" [style.color]="selected()!.color">{{ selected()!.name.charAt(0) }}</div>
+          <h2 class="modal-title">{{ selected()!.name }}</h2>
+          <p class="modal-loc">{{ selected()!.party }}</p>
+        </div>
+        <button class="modal-close" (click)="close()">
+          <svg width="18" height="18" viewBox="0 0 18 18" fill="none"><path d="M2 2l14 14M16 2L2 16" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+        </button>
+      </div>
       <div class="modal-body">
         <div class="modal-grid">
           <div class="modal-field"><div class="mf-label">Porcentaje</div><div class="mf-val big" [style.color]="selected()!.color">{{ selected()!.pct }}%</div></div>
           <div class="modal-field"><div class="mf-label">Total votos</div><div class="mf-val big">{{ selected()!.votes | number }}</div></div>
           <div class="modal-field"><div class="mf-label">Mesas con datos</div><div class="mf-val big">{{ data.mesasPct() | number:'1.1-1' }}%</div></div>
         </div>
-        <div style="margin-top:8px">
-          <div class="progress-track" style="height:10px">
-            <div class="progress-fill" [style.background]="selected()!.color" [style.width]="selected()!.pct+'%'"></div>
+        <div class="progress-track cand-bar-full">
+          <div class="progress-fill" [style.background]="selected()!.color" [style.width]="selected()!.pct+'%'"></div>
+        </div>
+
+        <div class="dept-results-section">
+          <div class="dept-results-title">Resultados por región (top 8 depts)</div>
+          <div class="dept-results-list">
+            @for (d of getDeptResults(selected()!); track d.dept) {
+              <div class="dept-result-row">
+                <div class="dept-result-name">{{ d.dept }}</div>
+                <div class="dept-result-sub">{{ d.mesasPct | number:'1.1-1' }}% mesas</div>
+                <div class="dept-result-bar-wrap">
+                  <div class="dept-result-bar" [style.width]="d.pct+'%'" [style.background]="selected()!.color"></div>
+                </div>
+                <div class="dept-result-pct" [style.color]="selected()!.color">{{ d.pct }}%</div>
+              </div>
+            }
           </div>
         </div>
-        <div class="modal-actions"><button class="btn btn-secondary" (click)="close()">Cerrar</button></div>
+
+        <div class="modal-actions">
+          <button class="btn btn-secondary" (click)="close()">Cerrar</button>
+        </div>
       </div>
     </div>
   </div>

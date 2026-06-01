@@ -1,0 +1,12 @@
+@if (totalPages > 1) {
+  <div class="paginator">
+    <span class="page-info">Mostrando {{ start }}–{{ end }} de {{ total }}</span>
+    <div class="page-btns">
+      <button class="pg-btn" (click)="goTo(currentPage() - 1)" [disabled]="currentPage() === 1">‹</button>
+      @for (p of pages; track p) {
+        <button class="pg-btn" [class.pg-active]="p === currentPage()" (click)="goTo(p)">{{ p }}</button>
+      }
+      <button class="pg-btn" (click)="goTo(currentPage() + 1)" [disabled]="currentPage() === totalPages">›</button>
+    </div>
+  </div>
+}

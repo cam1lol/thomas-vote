@@ -1,46 +1,86 @@
 <div class="page animate-fade-in">
   <div class="page-header">
     <div><h1 class="page-title">Auditoría y trazabilidad</h1><p class="page-sub">Registro inmutable de todas las acciones del sistema</p></div>
-    <button class="btn btn-secondary">Exportar log</button>
+    <button class="btn btn-secondary" (click)="exportCSV()">Exportar CSV</button>
   </div>
+
+  <!-- Filtros -->
+  <div class="audit-filters">
+    <div class="filter-group">
+      <span class="filter-group-label">Módulo:</span>
+      <button class="filter-pill" [class.active]="moduleFilter()==='all'" (click)="setModule('all')">Todos</button>
+      @for (m of modules; track m) {
+        <button class="filter-pill" [class.active]="moduleFilter()===m" (click)="setModule(m)">{{ m }}</button>
+      }
+    </div>
+    <div class="filter-group">
+      <span class="filter-group-label">Nivel:</span>
+      <button class="filter-pill" [class.active]="levelFilter()==='all'" (click)="setLevel('all')">Todos</button>
+      <button class="filter-pill filter-pill-danger" [class.active]="levelFilter()==='critical'" (click)="setLevel('critical')">Crítico</button>
+      <button class="filter-pill filter-pill-warn"   [class.active]="levelFilter()==='warn'"     (click)="setLevel('warn')">Advertencia</button>
+      <button class="filter-pill filter-pill-info"   [class.active]="levelFilter()==='info'"     (click)="setLevel('info')">Info</button>
+    </div>
+  </div>
+
   <div class="card">
-    <div class="card-hd"><span class="card-title">Log de eventos</span><span style="font-size:11px;color:var(--text-3)">{{ data.auditLogs.length }} registros hoy</span></div>
-    <div style="overflow-x:auto">
+    <div class="card-hd">
+      <span class="card-title">Log de eventos</span>
+      <span class="log-count">{{ filtered().length }} registros</span>
+    </div>
+    <div class="table-scroll">
       <table class="table-base">
         <thead><tr><th>Hora</th><th>Acción</th><th>Módulo</th><th>Usuario</th><th>Detalle</th><th>Nivel</th></tr></thead>
         <tbody>
-          @for (log of data.auditLogs; track log.id) {
+          @if (pagedLogs().length === 0) {
+            <tr><td colspan="6" class="empty-cell">Sin registros con estos filtros</td></tr>
+          }
+          @for (log of pagedLogs(); track log.id) {
             <tr>
-              <td style="font-family:'Syne',sans-serif;font-size:12px;font-weight:600;color:var(--text-1);white-space:nowrap">{{ log.timestamp }}</td>
-              <td style="font-weight:500">{{ log.action }}</td>
-              <td><span class="badge badge-blue" style="font-size:10px">{{ log.module }}</span></td>
-              <td style="color:var(--text-2)">{{ log.user }}</td>
-              <td style="font-size:11px;color:var(--text-3);max-width:280px">{{ log.detail }}</td>
+              <td class="log-timestamp">{{ log.timestamp }}</td>
+              <td class="log-action">{{ log.action }}</td>
+              <td><span class="badge badge-blue badge-xs">{{ log.module }}</span></td>
+              <td class="log-user">{{ log.user }}</td>
+              <td class="log-detail">{{ log.detail }}</td>
               <td><span class="badge {{ levelClass(log.level) }}">{{ levelLabel(log.level) }}</span></td>
             </tr>
           }
         </tbody>
       </table>
     </div>
+    <app-paginator [total]="filtered().length" [pageSize]="pageSize" (pageChange)="logPage.set($event)"/>
   </div>
+
   <div class="coverage-section">
     <div class="card">
-      <div class="card-hd"><span class="card-title">Cobertura por departamento</span></div>
+      <div class="card-hd">
+        <span class="card-title">Cobertura por departamento</span>
+        <span class="log-count">{{ data.deptCoverage.length }} departamentos</span>
+      </div>
       <div class="card-body">
         <div class="dept-list">
-          @for (d of data.deptCoverage; track d.code) {
+          @for (d of pagedDepts(); track d.code) {
             <div class="dept-row">
               <div class="dept-name">{{ d.name }}</div>
               <div class="dept-bar-wrap">
-                <div class="dept-bar" [style.width]="d.mesasPct+'%'"
-                  [style.background]="d.status==='critical'?'#e24b4a':d.status==='warning'?'#ef9f27':'#185fa5'"></div>
+                <div class="dept-bar"
+                  [style.width]="d.mesasPct+'%'"
+                  [class.dept-bar-critical]="d.status==='critical'"
+                  [class.dept-bar-warning]="d.status==='warning'"
+                  [class.dept-bar-ok]="d.status==='ok'"></div>
               </div>
-              <div class="dept-pct" [style.color]="d.status==='critical'?'#a32d2d':d.status==='warning'?'#854f0b':'#185fa5'">{{ d.mesasPct | number:'1.1-1' }}%</div>
-              <span class="badge" [class]="d.status==='critical'?'badge-danger':d.status==='warning'?'badge-warn':'badge-ok'" style="font-size:10px">{{ d.informadas | number }}/{{ d.totalMesas | number }}</span>
+              <div class="dept-pct"
+                [class.dept-pct-critical]="d.status==='critical'"
+                [class.dept-pct-warning]="d.status==='warning'"
+                [class.dept-pct-ok]="d.status==='ok'">{{ d.mesasPct | number:'1.1-1' }}%</div>
+              <span class="badge badge-xs"
+                [class.badge-danger]="d.status==='critical'"
+                [class.badge-warn]="d.status==='warning'"
+                [class.badge-ok]="d.status==='ok'">{{ d.informadas | number }}/{{ d.totalMesas | number }}</span>
             </div>
           }
         </div>
       </div>
+      <app-paginator [total]="data.deptCoverage.length" [pageSize]="pageSize" (pageChange)="deptPage.set($event)"/>
     </div>
   </div>
 </div>

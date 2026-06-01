@@ -31,3 +31,26 @@
 .modal-field{background:var(--warm-50);border:1px solid var(--border);border-radius:8px;padding:10px 12px}
 .mf-label{font-size:10px;color:var(--text-3);margin-bottom:4px}.mf-val{font-size:13px;font-weight:500;color:var(--text-1)}.mf-val.big{font-family:'Syne',sans-serif;font-size:20px;font-weight:700}
 .modal-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:20px;border-top:1px solid var(--border);padding-top:16px}
+
+.cc-bar { margin-top: 10px; }
+.cand-bar-full { height: 8px; margin: 8px 0 16px; }
+
+.dept-results-section { margin-top: 4px; }
+.dept-results-title {
+  font-size: 11px; font-weight: 600; color: var(--text-3);
+  text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 10px;
+}
+.dept-results-list { display: flex; flex-direction: column; gap: 6px; }
+.dept-result-row {
+  display: grid;
+  grid-template-columns: 130px 70px 1fr 36px;
+  align-items: center; gap: 8px;
+}
+.dept-result-name { font-size: 11px; font-weight: 500; }
+.dept-result-sub  { font-size: 10px; color: var(--text-3); }
+.dept-result-bar-wrap {
+  background: rgba(255,255,255,0.06);
+  border-radius: 2px; height: 4px;
+}
+.dept-result-bar { height: 100%; border-radius: 2px; transition: width 0.4s ease; }
+.dept-result-pct { font-size: 11px; font-weight: 700; text-align: right; }

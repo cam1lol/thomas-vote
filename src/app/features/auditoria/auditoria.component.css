@@ -12,3 +12,27 @@
 .dept-bar-wrap{background:var(--warm-200);border-radius:99px;height:8px}
 .dept-bar{height:100%;border-radius:99px;transition:width .6s ease}
 .dept-pct{font-family:'Syne',sans-serif;font-size:13px;font-weight:700;text-align:right}
+
+.table-scroll { overflow-x: auto; }
+.log-count    { font-size: 11px; color: var(--text-3); }
+.log-timestamp { font-family: 'Syne', sans-serif; font-size: 12px; font-weight: 600; white-space: nowrap; }
+.log-action   { font-weight: 500; }
+.log-user     { color: var(--text-2); }
+.log-detail   { font-size: 11px; color: var(--text-3); max-width: 280px; }
+.badge-xs     { font-size: 10px; }
+.empty-cell   { text-align: center; padding: 20px; color: var(--text-3); font-size: 12px; }
+
+.audit-filters { display: flex; flex-direction: column; gap: 8px; margin-bottom: 16px; }
+.filter-group  { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.filter-group-label { font-size: 11px; color: var(--text-3); min-width: 60px; }
+
+.filter-pill-danger.active { background: rgba(226,75,74,0.2); color: #f87171; border-color: rgba(226,75,74,0.4); }
+.filter-pill-warn.active   { background: rgba(239,159,39,0.2); color: #ef9f27; border-color: rgba(239,159,39,0.4); }
+.filter-pill-info.active   { background: rgba(24,95,165,0.2);  color: #7bb3f5; border-color: rgba(24,95,165,0.4); }
+
+.dept-bar-critical { background: #e24b4a; }
+.dept-bar-warning  { background: #ef9f27; }
+.dept-bar-ok       { background: #185fa5; }
+.dept-pct-critical { color: #a32d2d; }
+.dept-pct-warning  { color: #854f0b; }
+.dept-pct-ok       { color: #185fa5; }

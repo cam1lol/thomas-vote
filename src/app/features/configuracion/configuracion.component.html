@@ -1,0 +1,220 @@
+<div class="cfg-root animate-fade-in">
+
+  <!-- ── Hero banner (único elemento oscuro intencional) ── -->
+  <div class="mission-banner">
+    <div class="banner-grid"></div>
+    <div class="banner-content">
+      <div class="banner-eyebrow">
+        <div class="banner-dot"></div>
+        <span>PROCESO ACTIVO</span>
+        <span class="banner-sep">·</span>
+        <span>THOMAS PS S.A.S.</span>
+        <span class="banner-sep">·</span>
+        <span>31 MAY 2026</span>
+      </div>
+      <h1 class="banner-title">Presidencial<br>Colombia 2026</h1>
+    </div>
+    <div class="banner-stats">
+      <div class="bstat">
+        <div class="bstat-num">{{ data.totalMesas() | number }}</div>
+        <div class="bstat-lbl">Mesas habilitadas</div>
+      </div>
+      <div class="bstat-div"></div>
+      <div class="bstat">
+        <div class="bstat-num">{{ data.deptCoverage.length }}</div>
+        <div class="bstat-lbl">Departamentos</div>
+      </div>
+      <div class="bstat-div"></div>
+      <div class="bstat">
+        <div class="bstat-num">28.2M</div>
+        <div class="bstat-lbl">Votos potenciales</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── KPI row (misma estructura que dashboard) ── -->
+  <div class="cfg-kpi-row">
+    <div class="kpi-card animate-fade-in d1">
+      <div class="kpi-icon kpi-icon-blue">
+        <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
+          <rect x="2" y="2" width="14" height="14" rx="3" stroke="currentColor" stroke-width="1.5"/>
+          <path d="M5 7h8M5 10h8M5 13h5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <div class="kpi-label">Mesas informadas</div>
+      <div class="kpi-val">{{ data.mesasPct() | number:'1.1-1' }}%</div>
+      <div class="kpi-sub">{{ data.mesasCount() | number }} de {{ data.totalMesas() | number }}</div>
+      <div class="progress-track cfg-track">
+        <div class="progress-fill" [style.background]="'var(--thomas-blue)'" [style.width]="data.mesasPct()+'%'"></div>
+      </div>
+    </div>
+
+    <div class="kpi-card animate-fade-in d2">
+      <div class="kpi-icon kpi-icon-teal">
+        <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
+          <circle cx="9" cy="9" r="7" stroke="currentColor" stroke-width="1.5"/>
+          <path d="M6 9l2 2 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <div class="kpi-label">Tasa de calidad</div>
+      <div class="kpi-val cfg-val-green">{{ data.calidadPct() | number:'1.2-2' }}%</div>
+      <div class="kpi-sub">Umbral mínimo: 99.5%</div>
+      <div class="progress-track cfg-track">
+        <div class="progress-fill cfg-bar-green" [style.width]="data.calidadPct()+'%'"></div>
+      </div>
+    </div>
+
+    <div class="kpi-card animate-fade-in d3">
+      <div class="kpi-icon kpi-icon-amber">
+        <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
+          <path d="M3 4h12v12H3z" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+          <path d="M6 8h6M6 11h4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+          <path d="M6 2v4M12 2v4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <div class="kpi-label">Boletines emitidos</div>
+      <div class="kpi-val">{{ data.boletinesN() }}</div>
+      <div class="kpi-sub">Último: hace {{ (data.boletinesN() > 0) ? 'poco' : '—' }}</div>
+    </div>
+
+    <div class="kpi-card animate-fade-in d4" [class.kpi-card-warn]="data.alertasN() > 0">
+      <div class="kpi-icon" [class.kpi-icon-red]="data.alertasN() > 0" [class.kpi-icon-teal]="data.alertasN() === 0">
+        <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
+          <path d="M9 2L1.5 15.5h15L9 2z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
+          <path d="M9 8v3.5M9 14v.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <div class="kpi-label">Alertas activas</div>
+      <div class="kpi-val" [class.cfg-val-danger]="data.alertasN() > 0">{{ data.alertasN() }}</div>
+      <div class="kpi-sub">
+        @if (data.alertasN() > 0) { Requieren atención } @else { Sin alertas activas }
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Main content grid ── -->
+  <div class="cfg-grid">
+
+    <!-- Col izquierda -->
+    <div class="cfg-col">
+
+      <!-- Transmisión live -->
+      <div class="card">
+        <div class="card-hd">
+          <span class="card-title">Transmisión en tiempo real</span>
+          <span class="badge badge-ok">
+            <div class="live-dot-sm"></div>
+            En vivo
+          </span>
+        </div>
+        <div class="card-body">
+          <div class="tx-hero">
+            <div class="tx-pct" [class.tx-pct-live]="data.mesasPct() < 100">
+              {{ data.mesasPct() | number:'1.1-1' }}<span class="tx-unit">%</span>
+            </div>
+            <div class="tx-track">
+              <div class="tx-fill" [style.width]="data.mesasPct()+'%'"></div>
+              <div class="tx-pip" [style.left]="data.mesasPct()+'%'"></div>
+            </div>
+            <div class="tx-meta">
+              <span>{{ data.mesasCount() | number }} mesas informadas</span>
+              <span>{{ data.totalMesas() | number }} total</span>
+            </div>
+          </div>
+          <div class="tx-votos">
+            <div class="tv-label">Votos procesados</div>
+            <div class="tv-val">{{ (data.votosProc() / 1_000_000).toFixed(1) }}M <span class="tv-of">de 28.2M</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Candidatos -->
+      <div class="card">
+        <div class="card-hd">
+          <span class="card-title">Candidatos registrados</span>
+          <span class="cfg-count">{{ data.candidates().length }} inscritos</span>
+        </div>
+        <div class="card-body cfg-cands">
+          @for (c of data.candidates(); track c.id; let i = $index) {
+            <div class="cand-row-cfg">
+              <div class="crc-pos">{{ i + 1 }}</div>
+              <div class="crc-strip" [style.background]="c.color"></div>
+              <div class="crc-info">
+                <div class="crc-name">{{ c.name }}</div>
+                <div class="crc-party">{{ c.party }}</div>
+              </div>
+              <div class="crc-bar-wrap">
+                <div class="crc-bar" [style.width]="c.pct+'%'" [style.background]="c.color + '44'">
+                  <div class="crc-bar-fill" [style.background]="c.color" [style.width]="'100%'"></div>
+                </div>
+              </div>
+              <div class="crc-pct" [style.color]="c.color">{{ c.pct }}%</div>
+            </div>
+          }
+        </div>
+      </div>
+    </div>
+
+    <!-- Col derecha -->
+    <div class="cfg-col">
+
+      <!-- Calidad -->
+      <div class="card">
+        <div class="card-hd">
+          <span class="card-title">Sistema de calidad</span>
+          <span class="badge" [class.badge-ok]="data.calidadPct() >= 99.5" [class.badge-warn]="data.calidadPct() < 99.5">
+            {{ data.calidadPct() | number:'1.2-2' }}%
+          </span>
+        </div>
+        <div class="card-body">
+          <div class="quality-grid">
+            @for (r of data.reglasQA; track r.id) {
+              <div class="qr-item" [class.qri-fail]="r.status==='fail'" [class.qri-warn]="r.status==='warn'">
+                <div class="qri-dot" [class.qrd-pass]="r.status==='pass'" [class.qrd-fail]="r.status==='fail'" [class.qrd-warn]="r.status==='warn'"></div>
+                <div class="qri-name">{{ r.name }}</div>
+                <div class="qri-count" [class.qrc-fail]="r.status==='fail'" [class.qrc-warn]="r.status==='warn'" [class.qrc-ok]="r.status==='pass'">
+                  {{ r.count | number }}
+                </div>
+              </div>
+            }
+          </div>
+        </div>
+      </div>
+
+      <!-- Sesión activa -->
+      <div class="card">
+        <div class="card-hd">
+          <span class="card-title">Sesión activa</span>
+          <span class="role-pill" [class.rp-admin]="auth.isAdmin()" [class.rp-op]="!auth.isAdmin()">
+            {{ auth.roleLabel() }}
+          </span>
+        </div>
+        <div class="card-body">
+          <div class="session-hero">
+            <div class="sh-avatar">{{ auth.user()?.name?.charAt(0) }}</div>
+            <div>
+              <div class="sh-name">{{ auth.user()?.name }}</div>
+              <div class="sh-user">&#64;{{ auth.user()?.username }}</div>
+            </div>
+          </div>
+          <div class="perm-label">Permisos de acceso</div>
+          <div class="perm-grid">
+            @if (auth.isAdmin()) {
+              <div class="perm-chip perm-on">Publicar boletines</div>
+              <div class="perm-chip perm-on">Configurar proceso</div>
+              <div class="perm-chip perm-on">Escalar alertas</div>
+              <div class="perm-chip perm-on">Auditoría completa</div>
+            } @else {
+              <div class="perm-chip perm-on">Ver boletines</div>
+              <div class="perm-chip perm-on">Escalar alertas</div>
+              <div class="perm-chip perm-off">Publicar boletines</div>
+              <div class="perm-chip perm-off">Configurar proceso</div>
+            }
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+</div>
