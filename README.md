@@ -6,6 +6,11 @@
 
 **ThomasVote** es una aplicación web interna para la gestión, validación y publicación de boletines electorales en tiempo real. Simula el flujo que Thomas Processing opera durante jornadas electorales nacionales en Colombia.
 
+## Demo
+🔗 Aplicación desplegada: [https://cam1lol.github.io/thomas-vote/](https://cam1lol.github.io/thomas-vote/login)
+
+🔗 Repositorio: [https://github.com/cam1lol/thomas-vote](https://github.com/cam1lol/thomas-vote)
+
 ## Stack
 
 | Tecnología | Versión | Rol |
